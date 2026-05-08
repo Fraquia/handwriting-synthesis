@@ -120,6 +120,9 @@ def load_models(model_dir: Path, device: str):
     vae.eval()
 
     print('Building UNetModel...')
+    # text_encoder passed here so UNet calls it internally in forward():
+    #   context = self.text_encoder(**context).last_hidden_state
+    # Therefore context must be the tokenizer output dict, NOT pre-computed embeddings.
     unet = UNetModel(
         image_size=args.img_size,
         in_channels=args.channels,
@@ -130,7 +133,8 @@ def load_models(model_dir: Path, device: str):
         channel_mult=(1, 1),
         num_heads=args.num_heads,
         num_classes=339,
-        context_dim=768,    # CANINE output dim — NOT emb_dim
+        context_dim=768,        # CANINE output dim — NOT emb_dim
+        text_encoder=text_encoder,
         args=args,
     ).to(device)
 
@@ -160,12 +164,11 @@ def generate_batch(texts, writer_ids, tokenizer, text_encoder, vae, unet, ddim,
     ddim.set_timesteps(n_steps)
     B = len(texts)
 
+    # Pass tokenizer output dict as context — UNet encodes it internally via CANINE
     tok = tokenizer(
         texts, padding='max_length', max_length=32,
         truncation=True, return_tensors='pt',
     ).to(device)
-    with torch.no_grad():
-        ctx = text_encoder(**tok).last_hidden_state   # [B, 32, 768]
 
     y       = writer_ids.to(device)
     H_lat   = args.img_size[0] // 8
@@ -176,7 +179,7 @@ def generate_batch(texts, writer_ids, tokenizer, text_encoder, vae, unet, ddim,
     with torch.no_grad():
         for t in ddim.timesteps:
             t_batch    = t.expand(B).to(device)
-            noise_pred = unet(latents, t_batch, context=ctx, y=y)
+            noise_pred = unet(latents, t_batch, context=tok, y=y)
             latents    = ddim.step(noise_pred, t, latents).prev_sample
 
         pixel = vae.decode(latents / 0.18215).sample   # [B, 3, 64, 256]
