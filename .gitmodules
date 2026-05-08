@@ -1,0 +1,3 @@
+[submodule "modern/third_party/VATr"]
+	path = modern/third_party/VATr
+	url = https://github.com/aimagelab/VATr
