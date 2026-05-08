@@ -1,7 +1,26 @@
-data/raw/ascii
-data/raw/lineStrokes
-data/raw/original
-data/processed
+# legacy data (large IAM dataset files)
+legacy/data/raw/ascii
+legacy/data/raw/lineStrokes
+legacy/data/raw/original
+legacy/data/processed
 
 logs
 predictions
+
+# modern — large binary files not tracked in git
+modern/third_party/VATr/files/vatr.pth
+modern/third_party/VATr/files/IAM-32.pickle
+modern/third_party/VATr/files/CVL-32.pickle
+modern/third_party/VATr/files/resnet_18_pretrained.pth
+modern/checkpoints/*.pt
+outputs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv*/
+dist/
+build/

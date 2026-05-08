@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.backends.legacy:build"
+
+[project]
+name = "handwriting-synthesis"
+version = "2.0.0"
+description = "Offline handwriting generation via VATr (TPAMI 2024)"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+    "Pillow>=10.0.0",
+    "einops>=0.7.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "tqdm>=4.65.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "gdown"]
+legacy = [
+    "tensorflow==1.6.0",
+    "svgwrite>=1.1.12",
+    "pandas>=0.22.0",
+    "scikit-learn>=0.19.1",
+    "matplotlib>=2.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,61 +1,74 @@
 ![](img/banner.svg)
-# Handwriting Synthesis
-Implementation of the handwriting synthesis experiments in the paper <a href="https://arxiv.org/abs/1308.0850">Generating Sequences with Recurrent Neural Networks</a> by Alex Graves.  The implementation closely follows the original paper, with a few slight deviations, and the generated samples are of similar quality to those presented in the paper.
+# Handwriting Synthesis (Legacy — TF 1.6)
 
-Web demo is available <a href="https://seanvasquez.com/handwriting-generation/">here</a>.
+> **Note:** This is the original TensorFlow 1.6 code, preserved for reference.
+> The active project now lives in `../modern/` and generates raster images (PNG) via VATr.
+> See `../README.md` for the modern quickstart.
+
+Implementation of the handwriting synthesis experiments in the paper
+[Generating Sequences with Recurrent Neural Networks](https://arxiv.org/abs/1308.0850) by Alex Graves.
+
+Web demo: <https://seanvasquez.com/handwriting-generation/>
+
+## Requirements
+
+Requires **Python 3.6** and TensorFlow 1.6 (not compatible with TF 2.x or Python 3.7+).
+
+```bash
+python3.6 -m venv venv-legacy
+source venv-legacy/bin/activate
+pip install -r ../requirements-legacy.txt
+```
 
 ## Usage
+
+Run all commands from inside the `legacy/` directory so flat imports resolve correctly.
+
 ```python
-lines = [
-    "Now this is a story all about how",
-    "My life got flipped turned upside down",
-    "And I'd like to take a minute, just sit right there",
-    "I'll tell you how I became the prince of a town called Bel-Air",
-]
-biases = [.75 for i in lines]
-styles = [9 for i in lines]
-stroke_colors = ['red', 'green', 'black', 'blue']
-stroke_widths = [1, 2, 1, 2]
+# cd legacy/  first!
+from demo import Hand
 
 hand = Hand()
 hand.write(
     filename='img/usage_demo.svg',
-    lines=lines,
-    biases=biases,
-    styles=styles,
-    stroke_colors=stroke_colors,
-    stroke_widths=stroke_widths
+    lines=[
+        "Now this is a story all about how",
+        "My life got flipped turned upside down",
+    ],
+    biases=[.75, .75],
+    styles=[9, 9],
+    stroke_colors=['red', 'blue'],
+    stroke_widths=[1, 2]
 )
 ```
+
 ![](img/usage_demo.svg)
 
-Currently, the `Hand` class must be imported from `demo.py`.  If someone would like to package this project to make it more usable, please [contribute](#contribute).
+Parameters:
 
-A pretrained model is included, but if you'd like to train your own, read <a href='https://github.com/sjvasquez/handwriting-synthesis/tree/master/data/raw'>these instructions</a>.
+- **biases**: legibility (0.0 = chaotic, 1.0+ = neat)
+- **styles**: writer style index 0–30 (from IAM dataset)
+
+## Training from scratch
+
+Download the [IAM On-Line Handwriting Database](http://www.fki.inf.unibe.ch/databases/iam-on-line-handwriting-database) (free registration), follow `data/raw/readme.md`, then:
+
+```bash
+cd legacy/
+python prepare_data.py   # XML → NumPy arrays (~2 min)
+python rnn.py            # ~2 days on Tesla K80
+```
 
 ## Demonstrations
-Below are a few hundred samples from the model, including some samples demonstrating the effect of priming and biasing the model.  Loosely speaking, biasing controls the neatness of the samples and priming controls the style of the samples. The code for these demonstrations can be found in `demo.py`.
 
-### Demo #1:
-The following samples were generated with a fixed style and fixed bias.
-
-**Smash Mouth – All Star (<a href="https://www.azlyrics.com/lyrics/smashmouth/allstar.html">lyrics</a>)**
+### Demo #1 — fixed style, fixed bias
+**Smash Mouth – All Star**
 ![](img/all_star.svg)
 
-### Demo #2
-The following samples were generated with varying style and fixed bias.  Each verse is generated in a different style.
-
-**Vanessa Carlton – A Thousand Miles (<a href="https://www.azlyrics.com/lyrics/vanessacarlton/athousandmiles.html">lyrics</a>)**
+### Demo #2 — varying style, fixed bias
+**Vanessa Carlton – A Thousand Miles**
 ![](img/downtown.svg)
 
-### Demo #3
-The following samples were generated with a fixed style and varying bias.  Each verse has a lower bias than the previous, with the last verse being unbiased.
-
-**Leonard Cohen – Hallelujah (<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">lyrics</a>)**
+### Demo #3 — fixed style, varying bias
+**Leonard Cohen – Hallelujah**
 ![](img/give_up.svg)
-
-## Contribute
-This project was intended to serve as a reference implementation for a research paper, but since the results are of decent quality, it may be worthwile to make the project more broadly usable.  I plan to continue focusing on the machine learning side of things.  That said, I'd welcome contributors who can:
-
-  - Package this, and otherwise make it look more like a usable software project and less like research code.
-  - Add support for more sophisticated drawing, animations, or anything else in this direction.  Currently, the project only creates some simple svg files.
